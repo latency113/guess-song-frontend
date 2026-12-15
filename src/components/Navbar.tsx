@@ -1,117 +1,97 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import VolumeControl from "@/components/VolumeControl";
-import { Music, Trophy, User, LogOut, Sparkles } from "lucide-react";
+import { Music, Trophy, User, LogOut } from "lucide-react";
 
 export default function Navbar() {
   const { user, stats, logout, openAuthModal } = useAuth();
 
   return (
-    <nav className="sticky top-0 z-40 w-full glass-panel border-b border-white/10 px-4 md:px-8 py-3.5">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 via-fuchsia-600 to-pink-500 p-0.5 shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-zinc-950/80 rounded-[10px] flex items-center justify-center">
-              <Music className="w-5 h-5 text-pink-400 group-hover:rotate-12 transition-transform" />
-            </div>
+    <nav className="sticky top-0 z-40 w-full bg-zinc-950/85 backdrop-blur-md border-b border-white/[0.08] px-4 md:px-8 py-3">
+      <div className="max-w-5xl mx-auto flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-violet-600 to-pink-500 flex items-center justify-center">
+            <Music className="w-4 h-4 text-white" />
           </div>
           <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold tracking-tight text-lg bg-gradient-to-r from-violet-400 via-fuchsia-300 to-pink-400 bg-clip-text text-transparent">
-                INTRO QUIZ
-              </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30">
-                PRO
-              </span>
-            </div>
-            <p className="text-[11px] text-zinc-400 hidden sm:block">เกมทายเพลงจากเสียงดนตรี</p>
+            <span className="font-bold tracking-tight text-base text-white leading-none block">
+              Tune<span className="text-violet-400">Quiz</span>
+            </span>
+            <span className="text-[10px] text-zinc-500 hidden sm:block">เกมทายเพลง</span>
           </div>
         </Link>
 
-        {/* Center navigation */}
-        <div className="hidden md:flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+        <div className="hidden md:flex items-center gap-1">
           <Link
             href="/"
-            className="px-4 py-1.5 text-sm font-medium rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors"
           >
-            เลือกหมวดหมู่
+            เล่นเกม
           </Link>
           <Link
             href="/leaderboard"
-            className="flex items-center gap-1.5 px-4 py-1.5 text-sm font-medium rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors"
           >
-            <Trophy className="w-4 h-4 text-amber-400" />
-            ตารางอันดับ
+            <Trophy className="w-3.5 h-3.5 text-pink-400" />
+            อันดับ
           </Link>
         </div>
 
-        {/* Right side controls */}
-        <div className="flex items-center gap-3">
-          {/* Volume controller */}
+        <div className="flex items-center gap-2">
           <VolumeControl variant="compact" />
 
-          {/* Leaderboard icon on mobile */}
           <Link
             href="/leaderboard"
-            className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-amber-400 hover:bg-white/10"
+            className="md:hidden p-2 rounded-lg bg-white/[0.05] border border-white/[0.08] text-pink-400"
           >
             <Trophy className="w-4 h-4" />
           </Link>
 
-          {/* User Auth state */}
           {user ? (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5">
               <Link
                 href="/profile"
-                className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:border-violet-500/50 hover:bg-white/10 transition-all"
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/[0.08] hover:border-violet-500/40 transition-colors"
               >
-                {/* Avatar */}
-                <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-violet-500 to-pink-500 p-0.5 overflow-hidden">
+                <div className="w-6 h-6 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center">
                   {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt={user.displayName} className="w-full h-full object-cover rounded-full" />
+                    <img src={user.avatarUrl} alt={user.displayName} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-zinc-900 rounded-full flex items-center justify-center">
-                      <User className="w-3.5 h-3.5 text-zinc-300" />
-                    </div>
+                    <User className="w-3.5 h-3.5 text-violet-400" />
                   )}
                 </div>
-                <div className="text-left hidden sm:block">
-                  <div className="text-xs font-semibold text-zinc-200 truncate max-w-[120px]">
-                    {user.displayName}
-                  </div>
-                  {stats && (
-                    <div className="text-[10px] text-amber-400 flex items-center gap-1">
-                      <Sparkles className="w-2.5 h-2.5" />
-                      {stats.highestScore} pts
-                    </div>
-                  )}
-                </div>
+                <span className="text-xs font-medium text-zinc-200 truncate max-w-[100px] hidden sm:inline">
+                  {user.displayName}
+                </span>
+                {stats && (
+                  <span className="text-[11px] font-semibold text-violet-400 hidden sm:inline">
+                    · {(stats.combinedCategoryScore ?? stats.highestScore).toLocaleString()}
+                  </span>
+                )}
               </Link>
               <button
                 onClick={logout}
-                className="p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-white/[0.05] transition-colors"
                 title="ออกจากระบบ"
               >
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 onClick={() => openAuthModal("login")}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-white/5 border border-white/10 text-zinc-200 hover:bg-white/10 hover:border-white/20 transition-all"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors"
               >
                 เข้าสู่ระบบ
               </button>
               <button
                 onClick={() => openAuthModal("register")}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-md shadow-violet-600/25 hover:opacity-95 active:scale-95 transition-all"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-violet-600 to-pink-500 text-white hover:opacity-95 transition-opacity"
               >
-                สมัครเล่น
+                สมัครสมาชิก
               </button>
             </div>
           )}

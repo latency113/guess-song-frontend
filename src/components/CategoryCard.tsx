@@ -1,7 +1,7 @@
 "use client";
 
-import { Play, Sparkles } from "lucide-react";
 import { Category } from "@/lib/api";
+import { Disc3, Flame, Guitar, Headphones, Music2, Radio, Crown } from "lucide-react";
 
 interface CategoryCardProps {
   category: Category;
@@ -9,59 +9,64 @@ interface CategoryCardProps {
   isSelected?: boolean;
 }
 
+const CATEGORY_ICONS: Record<string, typeof Music2> = {
+  THAI_HITS: Flame,
+  THAI_POP: Music2,
+  THAI_ROCK: Guitar,
+  THAI_INDIE: Headphones,
+  GLOBAL_POP: Radio,
+  GLOBAL_ROCK: Disc3,
+  GLOBAL_CLASSIC: Crown,
+};
+
 export default function CategoryCard({ category, onSelect, isSelected }: CategoryCardProps) {
+  const Icon = CATEGORY_ICONS[category.id] || Music2;
+
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onSelect(category.id)}
-      className={`group relative cursor-pointer p-6 rounded-3xl glass-panel glass-card-hover border transition-all duration-300 overflow-hidden ${
+      className={`group text-left w-full p-4 rounded-xl border transition-all duration-150 ${
         isSelected
-          ? "border-violet-500 bg-violet-950/20 shadow-[0_0_30px_rgba(139,92,246,0.3)] ring-2 ring-violet-500/50"
-          : "border-white/10 hover:border-white/25"
+          ? "bg-gradient-to-br from-violet-500/20 to-pink-500/10 border-violet-500 ring-1 ring-violet-500/30"
+          : "bg-zinc-900/50 border-white/[0.08] hover:border-violet-500/40 hover:bg-zinc-900"
       }`}
     >
-      {/* Ambient background glow on hover */}
-      <div
-        className={`absolute -top-12 -right-12 w-36 h-36 rounded-full bg-gradient-to-tr ${category.color} opacity-15 blur-2xl group-hover:opacity-30 transition-opacity duration-300`}
-      />
-
-      <div className="relative z-10 flex flex-col justify-between h-full">
-        <div>
-          {/* Icon & Category Tag */}
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-3xl p-2 rounded-2xl bg-white/5 border border-white/10 shadow-inner group-hover:scale-110 transition-transform">
-              {category.icon}
-            </span>
-            <div className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/5 text-zinc-300 border border-white/10">
-              <Sparkles className="w-3 h-3 text-pink-400" />
-              10 คำถาม
-            </div>
-          </div>
-
-          {/* Title & Description */}
-          <h3 className="text-lg font-bold text-white group-hover:text-pink-300 transition-colors">
-            {category.title}
-          </h3>
-          <p className="text-xs text-zinc-400 mt-1.5 line-clamp-2 leading-relaxed">
-            {category.description}
-          </p>
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <div
+          className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+            isSelected
+              ? "bg-gradient-to-tr from-violet-600 to-pink-500 text-white"
+              : "bg-white/[0.05] text-zinc-400 group-hover:text-violet-300"
+          }`}
+        >
+          <Icon className="w-4 h-4" />
         </div>
 
-        {/* Action Button */}
-        <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between">
-          <span className="text-xs font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
-            เริ่มทายอินโทร
-          </span>
-          <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
-              isSelected
-                ? "bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-md shadow-violet-600/30"
-                : "bg-white/5 text-zinc-400 group-hover:bg-gradient-to-r group-hover:from-violet-600 group-hover:to-pink-600 group-hover:text-white"
-            }`}
-          >
-            <Play className="w-4 h-4 fill-current ml-0.5" />
+        {isSelected ? (
+          <div className="flex items-end gap-0.5 h-3.5">
+            {[45, 90, 60].map((h, i) => (
+              <span
+                key={i}
+                className="w-0.5 rounded-full bg-pink-400"
+                style={{
+                  height: `${h}%`,
+                  animation: `equalizer-bar ${0.5 + i * 0.15}s ease-in-out infinite`,
+                }}
+              />
+            ))}
           </div>
-        </div>
+        ) : (
+          <span className="w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-violet-400/60 transition-colors" />
+        )}
       </div>
-    </div>
+
+      <div className={`font-semibold text-sm ${isSelected ? "text-white" : "text-zinc-100"}`}>
+        {category.title}
+      </div>
+      <p className="text-xs text-zinc-400 line-clamp-1 mt-0.5">
+        {category.subtitle || category.description}
+      </p>
+    </button>
   );
 }

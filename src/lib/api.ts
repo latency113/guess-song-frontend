@@ -11,6 +11,8 @@ export interface UserStats {
   totalGames: number;
   totalScore: number;
   highestScore: number;
+  combinedCategoryScore?: number;
+  categoryScores?: { category: string; bestScore: number }[];
   accuracy: number;
   recentGames: any[];
 }
@@ -18,10 +20,39 @@ export interface UserStats {
 export interface Category {
   id: string;
   title: string;
-  description: string;
-  icon: string;
-  color: string;
+  subtitle?: string;
+  description?: string;
+  group?: "THAI" | "GLOBAL";
 }
+
+export const FALLBACK_CATEGORIES: Category[] = [
+  { id: "THAI_HITS", title: "Thai Hits", subtitle: "เพลงไทยฮิตติดชาร์ต", group: "THAI" },
+  { id: "THAI_POP", title: "Thai Pop", subtitle: "ป๊อปฟังสบาย ร้องตามได้", group: "THAI" },
+  { id: "THAI_ROCK", title: "Thai Rock", subtitle: "ร็อกไทยระดับตำนาน", group: "THAI" },
+  { id: "THAI_INDIE", title: "Thai Indie", subtitle: "อินดี้ป๊อป เอกลักษณ์เฉพาะตัว", group: "THAI" },
+  { id: "GLOBAL_POP", title: "Global Pop", subtitle: "เพลงสากลฮิตติด Billboard", group: "GLOBAL" },
+  { id: "GLOBAL_ROCK", title: "Global Rock", subtitle: "ร็อกและอัลเทอร์เนทีฟระดับโลก", group: "GLOBAL" },
+  { id: "GLOBAL_CLASSIC", title: "Global Classics", subtitle: "ตำนานยุค 80s–2000s", group: "GLOBAL" },
+];
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  ALL: "ทั้งหมด",
+  TOTAL: "รวมทุกหมวด",
+  THAI_HITS: "Thai Hits",
+  THAI_POP: "Thai Pop",
+  THAI_ROCK: "Thai Rock",
+  THAI_INDIE: "Thai Indie",
+  THAI_INDIE_ROCK: "Thai Indie & Rock",
+  GLOBAL_POP: "Global Pop",
+  GLOBAL_ROCK: "Global Rock",
+  GLOBAL_CLASSIC: "Global Classics",
+};
+
+export const MODE_LABELS: Record<string, string> = {
+  disguised: "ดัดเสียงร้อง",
+  instrumental: "ตัดเสียงร้อง",
+  normal: "เสียงต้นฉบับ",
+};
 
 export interface GameChoice {
   id: string;
@@ -54,6 +85,7 @@ export interface LeaderboardItem {
   displayName: string;
   username?: string;
   category: string;
+  categoriesCount?: number;
   mode?: string;
   score: number;
   correctCount: number;
@@ -89,36 +121,7 @@ class ApiClient {
       return data.categories || [];
     } catch (err) {
       console.error(err);
-      return [
-        {
-          id: "THAI_HITS",
-          title: "เพลงไทยยอดฮิต (Thai Hits)",
-          description: "เพลงฮิตติดหู T-Pop และเพลงไทยร่วมสมัยสุดปัง",
-          icon: "🇹🇭",
-          color: "from-pink-500 to-rose-600",
-        },
-        {
-          id: "THAI_INDIE_ROCK",
-          title: "ไทยอินดี้ & ร็อก (Thai Rock/Indie)",
-          description: "เพลงร็อกและเพลงอินดี้ระดับตำนานที่ท่อนอินโทรคุ้นเคย",
-          icon: "🎸",
-          color: "from-amber-500 to-orange-600",
-        },
-        {
-          id: "GLOBAL_POP",
-          title: "เพลงสากลยอดนิยม (Global Pop)",
-          description: "Billboard Hot 100 และเพลงสากลยอดฮิตระดับโลก",
-          icon: "🌎",
-          color: "from-cyan-500 to-blue-600",
-        },
-        {
-          id: "GLOBAL_CLASSIC",
-          title: "สากลคลาสสิก (Global Classics)",
-          description: "เพลงสากลระดับตำนานยุค 80s, 90s และต้นยุค 2000s",
-          icon: "👑",
-          color: "from-purple-500 to-indigo-600",
-        },
-      ];
+      return FALLBACK_CATEGORIES;
     }
   }
 

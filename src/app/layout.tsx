@@ -6,8 +6,8 @@ import Navbar from "@/components/Navbar";
 import AuthModal from "@/components/AuthModal";
 
 export const metadata: Metadata = {
-  title: "Intro Quiz - เกมทายเพลงจากเสียงดนตรีอินโทร",
-  description: "ฟังแค่เสียงดนตรี Intro ทายเพลงให้ไวที่สุดเพื่อเก็บคะแนนสูงสุด! มีทั้งหมวดเพลงไทยและเพลงสากล พร้อมตารางอันดับ Leaderboard",
+  title: "TuneQuiz - เกมทายเพลงจากท่อนฮิต",
+  description: "ฟังท่อนฮิตแล้วทายชื่อเพลงให้ไวที่สุดเพื่อเก็บคะแนนสูงสุด! มีทั้งหมวดเพลงไทยและเพลงสากล พร้อมตารางอันดับ Leaderboard",
 };
 
 export default function RootLayout({
@@ -25,7 +25,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#09090f] text-zinc-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white antialiased">
+      <body className="bg-[#09090b] text-zinc-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white antialiased">
         <AuthProvider>
           <AudioProvider>
             <Navbar />
