@@ -10,6 +10,7 @@ export function useGameAudio(mode: GameMode) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const diffGainRef = useRef<GainNode | null>(null);
+  const bassGainRef = useRef<GainNode | null>(null);
   const normalGainRef = useRef<GainNode | null>(null);
   const masterGainRef = useRef<GainNode | null>(null);
   const filterNodeRef = useRef<BiquadFilterNode | null>(null);
@@ -74,6 +75,16 @@ export function useGameAudio(mode: GameMode) {
       splitter.connect(inverter, 1);
       inverter.connect(diffGain);
 
+      // Low-pass bass/kick fallback so mono tracks are never completely silent in instrumental mode
+      const bassFilter = ctx.createBiquadFilter();
+      bassFilter.type = "lowpass";
+      bassFilter.frequency.setValueAtTime(240, ctx.currentTime);
+      const bassGain = ctx.createGain();
+      bassGain.gain.value = mode === "instrumental" ? 0.85 : 0;
+      bassGainRef.current = bassGain;
+      source.connect(bassFilter);
+      bassFilter.connect(bassGain);
+
       // Normal / disguised branch
       const filter = ctx.createBiquadFilter();
       filter.type = "allpass";
@@ -91,6 +102,7 @@ export function useGameAudio(mode: GameMode) {
       masterGainRef.current = masterGain;
 
       diffGain.connect(masterGain);
+      bassGain.connect(masterGain);
       normalGain.connect(masterGain);
       masterGain.connect(ctx.destination);
     } catch (e) {
@@ -101,6 +113,7 @@ export function useGameAudio(mode: GameMode) {
   const setBranch = (branch: "instrumental" | "normal") => {
     if (!diffGainRef.current || !normalGainRef.current) return;
     diffGainRef.current.gain.value = branch === "instrumental" ? 1 : 0;
+    if (bassGainRef.current) bassGainRef.current.gain.value = branch === "instrumental" ? 0.85 : 0;
     normalGainRef.current.gain.value = branch === "instrumental" ? 0 : 1;
   };
 

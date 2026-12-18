@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, Category, LeaderboardItem, MODE_LABELS } from "@/lib/api";
+import { api, ArtistItem, Category, LeaderboardItem, MODE_LABELS } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import CategoryCard from "@/components/CategoryCard";
-import { Trophy, ArrowRight, Mic2, MicOff, Volume2, Headphones, Zap, Disc3, Play } from "lucide-react";
+import { Trophy, ArrowRight, Mic2, MicOff, Volume2, Headphones, Zap, Disc3, Play, Search, User } from "lucide-react";
 
 const MODES = [
   { id: "disguised" as const, label: "ดัดเสียงร้อง", desc: "เปลี่ยนโทนเสียงร้องให้จำยาก", icon: Mic2 },
@@ -24,7 +24,11 @@ export default function HomePage() {
   const router = useRouter();
   const { user, openAuthModal } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [selectionTab, setSelectionTab] = useState<"category" | "artist">("category");
   const [selectedCategory, setSelectedCategory] = useState("THAI_HITS");
+  const [artists, setArtists] = useState<ArtistItem[]>([]);
+  const [artistQuery, setArtistQuery] = useState("");
+  const [selectedArtist, setSelectedArtist] = useState<ArtistItem | null>(null);
   const [roundsCount, setRoundsCount] = useState(10);
   const [gameMode, setGameMode] = useState<"disguised" | "instrumental" | "normal">("disguised");
   const [voiceStyle, setVoiceStyle] = useState<"random" | "chipmunk" | "monster" | "radio">("random");
@@ -49,10 +53,28 @@ export default function HomePage() {
       .catch(() => {});
   }, [leaderboardMode]);
 
+  useEffect(() => {
+    if (selectionTab !== "artist") return;
+    const t = setTimeout(() => {
+      api.getArtists(artistQuery).then((list) => {
+        setArtists(list);
+        if (!selectedArtist && list.length > 0) setSelectedArtist(list[0]);
+      });
+    }, 200);
+    return () => clearTimeout(t);
+  }, [selectionTab, artistQuery]);
+
   const handleStartGame = () => {
     localStorage.setItem("music_quiz_last_mode", gameMode);
     localStorage.setItem("music_quiz_last_category", selectedCategory);
     localStorage.setItem("music_quiz_last_voice", voiceStyle);
+    if (selectionTab === "artist" && selectedArtist) {
+      const cat = selectedArtist.category || "THAI_HITS";
+      router.push(
+        `/play?artist=${encodeURIComponent(selectedArtist.name)}&category=${cat}&rounds=${roundsCount}&mode=${gameMode}&voice=${voiceStyle}`
+      );
+      return;
+    }
     router.push(`/play?category=${selectedCategory}&rounds=${roundsCount}&mode=${gameMode}&voice=${voiceStyle}`);
   };
 
@@ -168,12 +190,29 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Categories Section */}
+      {/* Categories / Artist Section */}
       <section className="mb-9">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-            เลือกเพลย์ลิสต์ / แนวเพลง
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-1 bg-zinc-900 p-0.5 rounded-lg border border-white/[0.08]">
+            <button
+              type="button"
+              onClick={() => setSelectionTab("category")}
+              className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
+                selectionTab === "category" ? "bg-violet-600 text-white" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              แนวเพลง
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectionTab("artist")}
+              className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
+                selectionTab === "artist" ? "bg-pink-500 text-white" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              ศิลปินรายบุคคล
+            </button>
+          </div>
           <div className="flex items-center gap-1 bg-zinc-900 p-0.5 rounded-lg border border-white/[0.08]">
             {[5, 10, 15].map((count) => (
               <button
@@ -192,45 +231,94 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          {thaiCategories.length > 0 && (
-            <div>
-              <div className="text-[11px] font-medium text-zinc-500 mb-2">เพลงไทย (Thai)</div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {thaiCategories.map((cat) => (
-                  <CategoryCard
-                    key={cat.id}
-                    category={cat}
-                    isSelected={selectedCategory === cat.id}
-                    onSelect={(id) => {
-                      setSelectedCategory(id);
-                      localStorage.setItem("music_quiz_last_category", id);
-                    }}
-                  />
-                ))}
+        {selectionTab === "category" ? (
+          <div className="space-y-4">
+            {thaiCategories.length > 0 && (
+              <div>
+                <div className="text-[11px] font-medium text-zinc-500 mb-2">เพลงไทย (Thai)</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {thaiCategories.map((cat) => (
+                    <CategoryCard
+                      key={cat.id}
+                      category={cat}
+                      isSelected={selectedCategory === cat.id}
+                      onSelect={(id) => {
+                        setSelectedCategory(id);
+                        localStorage.setItem("music_quiz_last_category", id);
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {globalCategories.length > 0 && (
-            <div>
-              <div className="text-[11px] font-medium text-zinc-500 mb-2">เพลงสากล (Global)</div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {globalCategories.map((cat) => (
-                  <CategoryCard
-                    key={cat.id}
-                    category={cat}
-                    isSelected={selectedCategory === cat.id}
-                    onSelect={(id) => {
-                      setSelectedCategory(id);
-                      localStorage.setItem("music_quiz_last_category", id);
-                    }}
-                  />
-                ))}
+            {globalCategories.length > 0 && (
+              <div>
+                <div className="text-[11px] font-medium text-zinc-500 mb-2">เพลงสากล (Global)</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {globalCategories.map((cat) => (
+                    <CategoryCard
+                      key={cat.id}
+                      category={cat}
+                      isSelected={selectedCategory === cat.id}
+                      onSelect={(id) => {
+                        setSelectedCategory(id);
+                        localStorage.setItem("music_quiz_last_category", id);
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={artistQuery}
+                onChange={(e) => setArtistQuery(e.target.value)}
+                placeholder="ค้นหาศิลปิน เช่น ILLSLICK, Three Man Down, Bodyslam, Taylor Swift..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-900 border border-white/[0.08] focus:border-violet-500 text-sm text-white placeholder-zinc-500 outline-none"
+              />
             </div>
-          )}
-        </div>
+
+            {artists.length === 0 ? (
+              <p className="text-xs text-zinc-500 py-4 text-center">ไม่พบศิลปินที่ค้นหา</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1">
+                {artists.map((a) => {
+                  const active = selectedArtist?.name === a.name;
+                  return (
+                    <button
+                      key={a.name}
+                      type="button"
+                      onClick={() => setSelectedArtist(a)}
+                      className={`text-left p-3 rounded-xl border transition-all flex items-center gap-2.5 ${
+                        active
+                          ? "bg-gradient-to-br from-violet-500/20 to-pink-500/10 border-pink-500 ring-1 ring-pink-500/30"
+                          : "bg-zinc-900/50 border-white/[0.08] hover:border-violet-500/40"
+                      }`}
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-zinc-800 overflow-hidden shrink-0 flex items-center justify-center">
+                        {a.artworkUrl ? (
+                          <img src={a.artworkUrl} alt={a.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-4 h-4 text-zinc-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white truncate">{a.name}</div>
+                        <div className="text-[11px] text-zinc-400">{a.songCount} เพลง</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mt-7 flex flex-col sm:flex-row items-center gap-3">
           <button

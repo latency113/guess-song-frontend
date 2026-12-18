@@ -25,6 +25,13 @@ export interface Category {
   group?: "THAI" | "GLOBAL";
 }
 
+export interface ArtistItem {
+  name: string;
+  songCount: number;
+  artworkUrl?: string;
+  category?: string;
+}
+
 export const FALLBACK_CATEGORIES: Category[] = [
   { id: "THAI_HITS", title: "Thai Hits", subtitle: "เพลงไทยฮิตติดชาร์ต", group: "THAI" },
   { id: "THAI_POP", title: "Thai Pop", subtitle: "ป๊อปฟังสบาย ร้องตามได้", group: "THAI" },
@@ -125,11 +132,23 @@ class ApiClient {
     }
   }
 
-  async createGameSession(category: string, roundsCount: number = 10): Promise<GameSession> {
+  async getArtists(q?: string): Promise<ArtistItem[]> {
+    try {
+      const qs = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+      const res = await fetch(`${API_BASE_URL}/api/game/artists${qs}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.artists || [];
+    } catch {
+      return [];
+    }
+  }
+
+  async createGameSession(category: string, roundsCount: number = 10, artist?: string): Promise<GameSession> {
     const res = await fetch(`${API_BASE_URL}/api/game/create-session`, {
       method: "POST",
       headers: this.getHeaders(),
-      body: JSON.stringify({ category, roundsCount }),
+      body: JSON.stringify({ category, roundsCount, ...(artist ? { artist } : {}) }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));

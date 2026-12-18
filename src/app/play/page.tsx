@@ -22,6 +22,7 @@ function GamePlayContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const category = searchParams.get("category") || "THAI_HITS";
+  const artist = searchParams.get("artist") || undefined;
   const roundsCount = parseInt(searchParams.get("rounds") || "10", 10);
 
   const rawMode = searchParams.get("mode");
@@ -63,7 +64,7 @@ function GamePlayContent() {
     setIsLoading(true);
     setError(null);
     api
-      .createGameSession(category, roundsCount)
+      .createGameSession(category, roundsCount, artist)
       .then((session) => {
         if (!session.rounds?.length) throw new Error("ไม่มีข้อมูลเพลงในหมวดหมู่นี้");
         setRounds(session.rounds);
@@ -71,7 +72,7 @@ function GamePlayContent() {
       })
       .catch((err: any) => setError(err.message || "ไม่สามารถโหลดข้อมูลเกมได้"))
       .finally(() => setIsLoading(false));
-  }, [category, roundsCount]);
+  }, [category, roundsCount, artist]);
 
   useEffect(() => () => stopTimersAndAudio(), []);
 
@@ -267,7 +268,7 @@ function GamePlayContent() {
         {audioEl}
         <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-zinc-900/70 border border-white/10 text-center">
           <div className="inline-block px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-xs font-semibold text-violet-300 mb-3">
-            {CATEGORY_LABELS[category] || category} · {rounds.length} ข้อ
+            {artist ? `ศิลปิน: ${artist}` : CATEGORY_LABELS[category] || category} · {rounds.length} ข้อ
           </div>
           <h2 className="text-xl font-bold text-white mb-2">พร้อมเริ่มหรือยัง?</h2>
           <p className="text-xs text-zinc-400 mb-6">
