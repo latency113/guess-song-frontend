@@ -81,6 +81,14 @@ export default function HomePage() {
   const thaiCategories = categories.filter((c) => c.group === "THAI" || c.id.startsWith("THAI"));
   const globalCategories = categories.filter((c) => c.group === "GLOBAL" || c.id.startsWith("GLOBAL"));
 
+  const isInvalidRounds = !Number.isInteger(roundsCount) || roundsCount < 1 || roundsCount > 30;
+  const artistNotEnoughSongs =
+    selectionTab === "artist" && selectedArtist !== null && roundsCount > selectedArtist.songCount;
+  const canStart =
+    !isInvalidRounds &&
+    !artistNotEnoughSongs &&
+    (selectionTab === "category" || selectedArtist !== null);
+
   return (
     <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 pt-10 pb-20">
       {/* Music Quiz Hero */}
@@ -213,8 +221,8 @@ export default function HomePage() {
               ศิลปินรายบุคคล
             </button>
           </div>
-          <div className="flex items-center gap-1 bg-zinc-900 p-0.5 rounded-lg border border-white/[0.08]">
-            {[5, 10, 15].map((count) => (
+          <div className="flex items-center gap-1.5 bg-zinc-900 p-0.5 rounded-lg border border-white/[0.08]">
+            {[5, 10, 15, 20].map((count) => (
               <button
                 key={count}
                 type="button"
@@ -225,9 +233,21 @@ export default function HomePage() {
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                {count} เพลง
+                {count}
               </button>
             ))}
+            <div className="flex items-center gap-1 pl-1 pr-1.5 border-l border-white/10">
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={Number.isNaN(roundsCount) ? "" : roundsCount}
+                onChange={(e) => setRoundsCount(parseInt(e.target.value, 10))}
+                className="w-11 py-0.5 px-1.5 rounded bg-zinc-950 border border-white/10 text-xs text-center text-white outline-none focus:border-violet-500"
+                aria-label="กำหนดจำนวนข้อเอง"
+              />
+              <span className="text-[11px] text-zinc-400">ข้อ</span>
+            </div>
           </div>
         </div>
 
@@ -320,14 +340,34 @@ export default function HomePage() {
           </div>
         )}
 
+        {(isInvalidRounds || artistNotEnoughSongs) && (
+          <div className="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {isInvalidRounds
+                ? "กรุณากำหนดจำนวนข้อระหว่าง 1 ถึง 30 ข้อ"
+                : `ศิลปิน "${selectedArtist?.name}" มีเพลงในระบบ ${selectedArtist?.songCount} เพลง (ไม่พอสำหรับ ${roundsCount} ข้อ)`}
+            </span>
+            {artistNotEnoughSongs && selectedArtist && (
+              <button
+                type="button"
+                onClick={() => setRoundsCount(Math.min(selectedArtist.songCount, 30))}
+                className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-white font-semibold"
+              >
+                ตั้งเป็น {Math.min(selectedArtist.songCount, 30)} ข้อ
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="mt-7 flex flex-col sm:flex-row items-center gap-3">
           <button
             type="button"
+            disabled={!canStart}
             onClick={handleStartGame}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 text-white font-semibold text-sm hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 text-white font-semibold text-sm hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center gap-2"
           >
             <Play className="w-4 h-4 fill-current" />
-            <span>เริ่มทายเพลง ({roundsCount} เพลง)</span>
+            <span>เริ่มทายเพลง ({Number.isNaN(roundsCount) ? 0 : roundsCount} ข้อ)</span>
             <ArrowRight className="w-4 h-4" />
           </button>
 
